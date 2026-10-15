@@ -12,7 +12,14 @@ class DeviceCollector {
     : _deviceInfoPlugin = deviceInfoPlugin ?? DeviceInfoPlugin();
 
   Future<VMaxDeviceInfo> collect({String? customFcmToken}) async {
-    final packageInfo = await PackageInfo.fromPlatform();
+    String appVersion = '1.0.0';
+    try {
+      final packageInfo = await PackageInfo.fromPlatform();
+      appVersion = '${packageInfo.version}+${packageInfo.buildNumber}';
+    } catch (e) {
+      debugPrint('[VMaxDeviceKit] Failed to get package info: $e');
+    }
+
     final fcmToken = customFcmToken ?? await _getFcmToken();
 
     String deviceId = 'unknown';
@@ -21,26 +28,36 @@ class DeviceCollector {
     String platform = defaultTargetPlatform.name.toLowerCase();
     String osVersion = 'unknown';
 
-    if (kIsWeb) {
-      final webInfo = await _deviceInfoPlugin.webBrowserInfo;
-      deviceId = webInfo.userAgent ?? 'web_user_agent';
-      deviceName = webInfo.browserName.name;
-      deviceModel = webInfo.platform ?? 'web';
-      osVersion = webInfo.appVersion ?? 'unknown';
-    } else if (defaultTargetPlatform == TargetPlatform.android) {
-      final androidInfo = await _deviceInfoPlugin.androidInfo;
-      final androidIdPlugin = const AndroidId();
-      deviceId = await androidIdPlugin.getId() ?? 'unknown';
-      deviceName = '${androidInfo.brand} ${androidInfo.model}';
-      deviceModel = androidInfo.model;
-      osVersion =
-          'Android ${androidInfo.version.release} (SDK ${androidInfo.version.sdkInt})';
-    } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-      final iosInfo = await _deviceInfoPlugin.iosInfo;
-      deviceId = iosInfo.identifierForVendor ?? 'unknown';
-      deviceName = iosInfo.name;
-      deviceModel = iosInfo.model;
-      osVersion = 'iOS ${iosInfo.systemVersion}';
+    try {
+      if (kIsWeb) {
+        final webInfo = await _deviceInfoPlugin.webBrowserInfo;
+        deviceId = webInfo.userAgent ?? 'web_user_agent';
+        deviceName = webInfo.browserName.name;
+        deviceModel = webInfo.platform ?? 'web';
+        osVersion = webInfo.appVersion ?? 'unknown';
+      } else if (defaultTargetPlatform == TargetPlatform.android) {
+        final androidInfo = await _deviceInfoPlugin.androidInfo;
+        final androidIdPlugin = const AndroidId();
+        deviceId = await androidIdPlugin.getId() ?? 'unknown';
+        deviceName = androidInfo.name;
+        deviceModel = '${androidInfo.brand} ${androidInfo.model}';
+        osVersion =
+            'Android ${androidInfo.version.release} (SDK ${androidInfo.version.sdkInt})';
+      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+        final iosInfo = await _deviceInfoPlugin.iosInfo;
+        deviceId = iosInfo.identifierForVendor ?? 'unknown';
+        deviceName = iosInfo.name;
+        deviceModel = iosInfo.model;
+        osVersion = 'iOS ${iosInfo.systemVersion}';
+      } else if (defaultTargetPlatform == TargetPlatform.windows) {
+        final windowInfo = await _deviceInfoPlugin.windowsInfo;
+        deviceId = windowInfo.deviceId;
+        deviceName = windowInfo.computerName;
+        deviceModel = windowInfo.productName;
+        osVersion = windowInfo.displayVersion;
+      }
+    } catch (e) {
+      debugPrint('[VMaxDeviceKit] Failed to get device hardware info: $e');
     }
 
     return VMaxDeviceInfo(
@@ -49,7 +66,7 @@ class DeviceCollector {
       deviceModel: deviceModel,
       platform: platform,
       osVersion: osVersion,
-      appVersion: '${packageInfo.version}+${packageInfo.buildNumber}',
+      appVersion: appVersion,
       fcmToken: fcmToken,
     );
   }

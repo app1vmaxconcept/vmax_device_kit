@@ -26,4 +26,24 @@ class VMaxDeviceInfo {
     'app_version': appVersion,
     'fcm_token': fcmToken,
   };
+
+  VMaxDeviceInfo copyWith({
+    String? deviceId,
+    String? deviceName,
+    String? deviceModel,
+    String? platform,
+    String? osVersion,
+    String? appVersion,
+    String? fcmToken,
+  }) {
+    return VMaxDeviceInfo(
+      deviceId: deviceId ?? this.deviceId,
+      deviceName: deviceName ?? this.deviceName,
+      deviceModel: deviceModel ?? this.deviceModel,
+      platform: platform ?? this.platform,
+      osVersion: osVersion ?? this.osVersion,
+      appVersion: appVersion ?? this.appVersion,
+      fcmToken: fcmToken ?? this.fcmToken,
+    );
+  }
 }

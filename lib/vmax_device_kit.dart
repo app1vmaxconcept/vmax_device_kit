@@ -36,6 +36,9 @@ class VMaxDeviceKit {
     bool forceRefresh = false,
   }) async {
     if (!forceRefresh && _cachedInfo != null) {
+      if (fcmToken != null && fcmToken != _cachedInfo!.fcmToken) {
+        _cachedInfo = _cachedInfo!.copyWith(fcmToken: fcmToken);
+      }
       return _cachedInfo!;
     }
     _cachedInfo = await _collector.collect(customFcmToken: fcmToken);
