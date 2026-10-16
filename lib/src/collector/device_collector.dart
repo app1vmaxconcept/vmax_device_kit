@@ -38,16 +38,23 @@ class DeviceCollector {
       } else if (defaultTargetPlatform == TargetPlatform.android) {
         final androidInfo = await _deviceInfoPlugin.androidInfo;
         final androidIdPlugin = const AndroidId();
+        final brand = androidInfo.brand.trim();
+        final rawModel = androidInfo.model.trim();
+
         deviceId = await androidIdPlugin.getId() ?? 'unknown';
-        deviceName = androidInfo.name;
-        deviceModel = '${androidInfo.brand} ${androidInfo.model}';
+        deviceName = androidInfo.name.isNotEmpty
+            ? androidInfo.name
+            : '${androidInfo.brand} ${androidInfo.model}';
+        deviceModel = rawModel.toLowerCase().startsWith(brand.toLowerCase())
+            ? rawModel
+            : '$brand $rawModel';
         osVersion =
             'Android ${androidInfo.version.release} (SDK ${androidInfo.version.sdkInt})';
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         final iosInfo = await _deviceInfoPlugin.iosInfo;
         deviceId = iosInfo.identifierForVendor ?? 'unknown';
         deviceName = iosInfo.name;
-        deviceModel = iosInfo.model;
+        deviceModel = iosInfo.utsname.machine;
         osVersion = 'iOS ${iosInfo.systemVersion}';
       } else if (defaultTargetPlatform == TargetPlatform.windows) {
         final windowInfo = await _deviceInfoPlugin.windowsInfo;
