@@ -11,29 +11,68 @@ and the Flutter guide for
 [developing packages and plugins](https://flutter.dev/to/develop-packages).
 -->
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+## vmax_device_kit
+
+A lightweight Flutter package for collecting unified device information, app version, and FCM token with built-in memory caching and safe fallbacks.
 
 ## Features
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+- Unified device metadata collection across **Android, iOS, Web, and Windows**
+- Built-in memory caching with `forceRefresh` and `clearCache()`
+- Automatic FCM token retrieval via `firebase_messaging` (with optional custom `fcmToken` override)
+- Safe `try-catch` fallbacks when platform or Firebase services are unavailable
+- Easy serialization via `VMaxDeviceInfo.toMap()`
 
-## Getting started
+## Installation
 
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
+Add `vmax_device_kit` to your `pubspec.yaml` via Git:
+
+```yaml
+dependencies:
+  vmax_device_kit:
+    git:
+      url: https://github.com/app1vmaxconcept/vmax_device_kit.git
+      ref: v0.0.4 # Replace with the latest release tag
+```
 
 ## Usage
 
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
-
 ```dart
-const like = 'sample';
+import 'package:vmax_device_kit/vmax_device_kit.dart';
+
+// Get structured device info (cached automatically)
+final info = await VMaxDeviceKit.getDeviceInfo();
+print(info.deviceId);
+print(info.deviceModel);
+print(info.appVersion);
+
+// Get device info as a Map (e.g. for API headers or payloads)
+final deviceMap = await VMaxDeviceKit.getDeviceMap(
+  fcmToken: 'optional_external_fcm_token',
+  forceRefresh: false,
+);
+
+// Get device ID directly
+final deviceId = await VMaxDeviceKit.getDeviceId();
+
+// Clear cached info (e.g. on user logout)
+VMaxDeviceKit.clearCache();
 ```
 
-## Additional information
+> **Note:** If `fcmToken` is not provided, `VMaxDeviceKit` attempts to fetch it from `FirebaseMessaging.instance.getToken()`. If Firebase is not initialized, `fcmToken` safely falls back to `null`.
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+## Output Fields (`toMap()`)
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `device_id` | `String` | Platform device identifier (`AndroidId`, `identifierForVendor`, Windows `deviceId`, or Web `userAgent`) |
+| `device_name` | `String` | Device / computer / browser name |
+| `device_model` | `String` | Formatted device model or platform name |
+| `platform` | `String` | Target platform name |
+| `os_version` | `String` | Operating system or browser version |
+| `app_version` | `String` | App version in `version+buildNumber` format |
+| `fcm_token` | `String?` | Firebase Cloud Messaging token (nullable) |
+
+## License
+
+MIT License. See [LICENSE](LICENSE) for details.

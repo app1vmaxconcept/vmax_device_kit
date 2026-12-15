@@ -1,7 +1,8 @@
 name: vmax_device_kit
-description: "A new Flutter package project."
-version: 0.0.2
-homepage:
+description: "A lightweight Flutter package for collecting unified device information, app version, and FCM token with built-in caching across Android, iOS, Web, and Windows."
+version: 0.0.4
+repository: https://github.com/app1vmaxconcept/vmax_device_kit
+issue_tracker: https://github.com/app1vmaxconcept/vmax_device_kit/issues
 
 environment:
   sdk: ^3.12.2
